@@ -1,0 +1,75 @@
+name: Deploy to Google Cloud Run
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+env:
+  GCP_PROJECT: ${{ secrets.GCP_PROJECT_ID }}
+  GCP_REGION: asia-east2
+  BACKEND_IMAGE: asia-east2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/hk-stock-ai/backend
+  FRONTEND_IMAGE: asia-east2-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/hk-stock-ai/frontend
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker
+        run: gcloud auth configure-docker asia-east2-docker.pkg.dev
+
+      - name: Build & push backend
+        run: |
+          docker build -t $BACKEND_IMAGE:$GITHUB_SHA ./backend
+          docker push $BACKEND_IMAGE:$GITHUB_SHA
+          docker tag $BACKEND_IMAGE:$GITHUB_SHA $BACKEND_IMAGE:latest
+          docker push $BACKEND_IMAGE:latest
+
+      - name: Build & push frontend
+        run: |
+          docker build \
+            --build-arg VITE_API_URL=${{ secrets.BACKEND_URL }}/api \
+            -t $FRONTEND_IMAGE:$GITHUB_SHA ./frontend
+          docker push $FRONTEND_IMAGE:$GITHUB_SHA
+
+      - name: Deploy backend to Cloud Run
+        run: |
+          gcloud run deploy hk-stock-ai-backend \
+            --image $BACKEND_IMAGE:$GITHUB_SHA \
+            --region $GCP_REGION \
+            --platform managed \
+            --allow-unauthenticated \
+            --set-secrets="DATABASE_URL=hkstock-db-url:latest,FUTU_TRADE_PWD=futu-trade-pwd:latest" \
+            --set-env-vars="APP_ENV=production,FUTU_ENV=REAL,GCP_PROJECT_ID=$GCP_PROJECT" \
+            --min-instances=1 \
+            --max-instances=3 \
+            --memory=2Gi \
+            --cpu=2
+
+      - name: Deploy frontend to Cloud Run
+        run: |
+          gcloud run deploy hk-stock-ai-frontend \
+            --image $FRONTEND_IMAGE:$GITHUB_SHA \
+            --region $GCP_REGION \
+            --platform managed \
+            --allow-unauthenticated \
+            --min-instances=1
+
+      - name: Notify deployment
+        if: success()
+        run: echo "Deployed successfully to Cloud Run"

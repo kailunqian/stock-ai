@@ -1,0 +1,68 @@
+# ====== SECRETS - NEVER COMMIT ======
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+*.p12
+secrets/
+credentials.json
+service-account.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+venv/
+.venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Node / React
+node_modules/
+frontend/build/
+frontend/.next/
+frontend/dist/
+.npm
+*.tsbuildinfo
+
+# Data files (large)
+data/raw/
+data/cache/
+*.csv
+*.parquet
+*.h5
+*.pkl
+models/saved/
+!models/saved/.gitkeep
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# Logs
+logs/
+*.log
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Google Cloud
+.gcloudignore
+gcloud-key.json

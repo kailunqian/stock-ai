@@ -1,0 +1,60 @@
+# Web framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# Database
+sqlalchemy==2.0.25
+alembic==1.13.1
+asyncpg==0.29.0
+psycopg2-binary==2.9.9
+redis==5.0.1
+
+# Broker APIs
+futu-api==9.0.3308           # Futu Securities / 富途
+ibapi==9.81.1.post1          # Interactive Brokers
+
+# Market Data
+yfinance==0.2.36
+pandas==2.1.4
+numpy==1.26.3
+pandas-ta==0.3.14b           # Technical indicators
+ta==0.11.0
+
+# ML / RL
+stable-baselines3==2.2.1
+gymnasium==0.29.1
+torch==2.1.2
+scikit-learn==1.4.0
+scipy==1.12.0
+optuna==3.5.0                # Hyperparameter tuning
+
+# Backtesting
+backtrader==1.9.78.123
+quantstats==0.0.62
+
+# Visualization (server-side)
+plotly==5.18.0
+matplotlib==3.8.2
+
+# Utilities
+python-dotenv==1.0.0
+httpx==0.26.0
+schedule==1.2.1
+apscheduler==3.10.4
+loguru==0.7.2
+python-multipart==0.0.7
+
+# Google Cloud
+google-cloud-bigquery==3.16.0
+google-cloud-secret-manager==2.18.2
+google-cloud-storage==2.14.0
+
+# Testing
+pytest==7.4.4
+pytest-asyncio==0.23.3
+pytest-cov==4.1.0
+
+# Notifications
+python-telegram-bot==20.7
