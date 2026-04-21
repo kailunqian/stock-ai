@@ -39,7 +39,7 @@ plotly==5.18.0
 matplotlib==3.8.2
 
 # Utilities
-python-dotenv==1.0.0
+python-dotenv==1.2.2
 httpx==0.26.0
 schedule==1.2.1
 apscheduler==3.10.4
